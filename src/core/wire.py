@@ -9,6 +9,7 @@ Se llama desde src/app/main.py durante la inicialización de la app.
 from __future__ import annotations
 from typing import Optional
 
+from requests import session
 from sqlalchemy.orm import Session
 
 from src.repositories.database import SessionLocal
@@ -17,6 +18,7 @@ from src.repositories.market_data.dynamic_repository import DynamicMarketDataRep
 from src.core.providers.market_data import MarketDataProvider, YahooFinanceProvider
 from src.usecases import MarketDataUseCase
 from src.usecases.market_data.list import MarketDataListUseCase
+from src.usecases.ml_training.train import MLTrainingUseCase
 
 
 class Container:
@@ -88,3 +90,17 @@ class Container:
             session = Container.get_db_session()
         repository = Container.get_market_data_repository(session)
         return MarketDataListUseCase(repository)
+    
+    @staticmethod
+    def get_ml_training_usecase(
+        session: Optional[Session] = None
+    ) -> MLTrainingUseCase:
+        """Proporciona el usecase de ML training con sus dependencias.
+        
+        Args:
+            session: Sesión de BD. Si no se proporciona, obtiene una nueva.
+        """
+        if session is None:
+            session = Container.get_db_session()
+        repository = Container.get_market_data_repository(session)
+        return MLTrainingUseCase(repository)
